@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AneriaFest — Event Organizer Musik Terbesar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (Free Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #060410;
+            --surface: #0e0b1e;
+            --surface2: #17132b;
+            --surface3: #1f1a38;
+            --accent: #FF4D6D;
+            --accent2: #FFD166;
+            --teal: #06D6A0;
+            --purple: #7B5EA7;
+            --gold: #f5c842;
+            --text: #f0ecff;
+            --muted: #9088b8;
+            --border: rgba(255,255,255,0.07);
+            --radius: 1.5rem;
+            --font-display: 'Bebas Neue', cursive;
+            --font-body: 'Outfit', sans-serif;
+            --glow-red: rgba(255,77,109,0.4);
+            --glow-gold: rgba(255,209,102,0.35);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== NOISE TEXTURE OVERLAY ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.5;
+        }
+
+        /* ===== PAGE SYSTEM ===== */
+        .page { display:none; }
+        .page.active-page { display:block; animation: fadeUp 0.45s ease; }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(16px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            background: rgba(6,4,16,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            letter-spacing: 0.05em;
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-logo-img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover { color: var(--text); }
+
+        .nav-ticket-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 40px;
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.02em;
+        }
+
+        .nav-ticket-btn:hover {
+            background: #ff2d55;
+            box-shadow: 0 0 20px var(--glow-red);
+            transform: translateY(-1px);
+        }
+
+        .app {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            border-radius: 2rem;
+            overflow: hidden;
+            min-height: 560px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            margin-bottom: 4rem;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1540039155733-5bb30b4d3e96?w=1600&q=80');
+            background-size: cover;
+            background-position: center 30%;
+            transition: transform 0.1s ease-out;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(6,4,16,0.98) 0%,
+                rgba(6,4,16,0.7) 40%,
+                rgba(6,4,16,0.25) 100%
+            );
+        }
+
+        .hero-glow {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 200px;
+            background: radial-gradient(ellipse, rgba(255,77,109,0.18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 3rem;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,209,102,0.1);
+            border: 1px solid rgba(255,209,102,0.3);
+            color: var(--gold);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.35rem 1rem;
+            border-radius: 40px;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity:1; }
+            50% { opacity:0.3; }
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3.5rem, 9vw, 7rem);
+            line-height: 0.9;
+            letter-spacing: 0.02em;
+            color: #fff;
+            text-shadow: 0 0 60px rgba(255,77,109,0.3);
+            margin-bottom: 0.75rem;
+        }
+
+        .hero h1 span {
+            display: block;
+            background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 60%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-sub {
+            color: rgba(240,236,255,0.7);
+            font-size: 1.05rem;
+            max-width: 520px;
+            margin-bottom: 2rem;
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* ===== COUNTDOWN ===== */
+        .countdown-bar {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            z-index: 3;
+            background: rgba(6,4,16,0.7);
+            border: 1px solid rgba(255,209,102,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1rem 1.5rem;
+            text-align: center;
+        }
+
+        .countdown-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.75rem;
+        }
+
+        .countdown-digits {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .cd-unit {
+            text-align: center;
+        }
+
+        .cd-num {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            line-height: 1;
+            color: #fff;
+            display: block;
+            min-width: 48px;
+        }
+
+        .cd-label {
+            font-size: 0.6rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .cd-sep {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--accent);
+            line-height: 1;
+            padding-bottom: 0.5rem;
+        }
+
+        /* ===== STATS STRIP ===== */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255,77,109,0.3);
+        }
+
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+        }
+
+        .stat-num {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-desc {
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* ===== SECTION TITLE ===== */
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            letter-spacing: 0.03em;
+            line-height: 1;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 4px;
+            margin-left: 4px;
+            margin-bottom: 4px;
+        }
+
+        .section-sub { color: var(--muted); font-size: 0.9rem; }
+
+        /* ===== ABOUT SECTION ===== */
+        .about-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .about-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .about-card:hover { border-color: rgba(255,209,102,0.3); }
+
+        .about-card-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .about-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            letter-spacing: 0.03em;
+            color: var(--accent2);
+            margin-bottom: 0.75rem;
+        }
+
+        .about-card p, .about-card ul {
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.8;
+        }
+
+        .about-card ul { padding-left: 1.2rem; }
+        .about-card ul li { margin-bottom: 0.3rem; }
+
+        /* ===== WHY CARDS ===== */
+        .why-section { margin-bottom: 4rem; }
+
+        .why-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .why-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .why-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .why-card:hover { transform: translateY(-6px); border-color: rgba(255,77,109,0.2); }
+        .why-card:hover::after { transform: scaleX(1); }
+
+        .why-icon {
+            width: 64px; height: 64px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin: 0 auto 1.25rem;
+            background: var(--surface2);
+        }
+
+        .why-card strong {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .why-card p { color: var(--muted); font-size: 0.88rem; }
+
+        /* ===== EVENT CARDS ===== */
+        .event-section { margin-bottom: 4rem; }
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .event-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            cursor: pointer;
+        }
+
+        .event-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255,77,109,0.35);
+            box-shadow: 0 24px 48px -12px rgba(255,77,109,0.2);
+        }
+
+        .event-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s;
+            filter: saturate(0.85) brightness(0.9);
+        }
+
+        .event-card:hover .event-img {
+            transform: scale(1.05);
+            filter: saturate(1) brightness(1);
+        }
+
+        .event-img-wrap {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .event-img-wrap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(14,11,30,0.8) 0%, transparent 50%);
+        }
+
+        .event-body { padding: 1.5rem; }
+
+        .event-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            letter-spacing: 0.02em;
+            color: #ffe8c5;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-meta {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.25rem;
+            line-height: 1.7;
+        }
+
+        .event-artists {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .artist-mini {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.72rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            color: var(--muted);
+        }
+
+        /* ===== BADGES ===== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.85rem;
+            border-radius: 40px;
+            margin-bottom: 0.75rem;
+        }
+
+        .badge-upcoming {
+            background: rgba(255,209,102,0.1);
+            color: var(--gold);
+            border: 1px solid rgba(255,209,102,0.3);
+        }
+
+        .badge-upcoming::before {
+            content: '';
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        .badge-past {
+            background: rgba(255,255,255,0.04);
+            color: var(--muted);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            background: linear-gradient(95deg, var(--accent), #ff8e53);
+            border: none;
+            padding: 0.9rem 2.2rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 60px;
+            color: #fff;
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: all 0.25s;
+            letter-spacing: 0.03em;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.03) translateY(-1px);
+            box-shadow: 0 12px 30px var(--glow-red);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid rgba(255,255,255,0.2);
+            padding: 0.9rem 2rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 60px;
+            color: var(--text);
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: all 0.25s;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-detail {
+            background: transparent;
+            border: 1.5px solid var(--accent);
+            color: #FFD6A5;
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            font-family: var(--font-body);
+            letter-spacing: 0.02em;
+        }
+
+        .btn-detail:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-back {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.55rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 1.75rem;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+        }
+
+        .btn-back:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        /* ===== DETAIL PAGE ===== */
+        .detail-hero-img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 1.5rem;
+            margin-bottom: 0;
+            display: block;
+            filter: brightness(0.75) saturate(0.9);
+        }
+
+        .detail-container {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255,215,150,0.12);
+            overflow: hidden;
+        }
+
+        .detail-body { padding: 2.5rem; }
+
+        .detail-header h2 {
+            font-family: var(--font-display);
+            font-size: 2.8rem;
+            letter-spacing: 0.02em;
+            color: #ffe8c5;
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            color: var(--muted);
+            margin: 1rem 0 1.75rem;
+            font-size: 0.92rem;
+        }
+
+        .detail-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .lineup-section {
+            background: var(--surface2);
+            padding: 1.5rem;
+            border-radius: 1.25rem;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border);
+        }
+
+        .lineup-section h3 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            letter-spacing: 0.03em;
+            margin-bottom: 1rem;
+        }
+
+        .lineup-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .artist-badge {
+            background: var(--surface3);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 0.45rem 1.1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .artist-badge:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        /* ===== TICKET CARDS ===== */
+        .ticket-section { margin: 2.5rem 0; }
+
+        .ticket-section h3 {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            letter-spacing: 0.03em;
+            margin-bottom: 1.25rem;
+        }
+
+        .ticket-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .ticket-card {
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            border: 1.5px solid var(--border);
+            background: var(--surface2);
+            position: relative;
+            transition: all 0.25s;
+            overflow: hidden;
+        }
+
+        .ticket-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), #ff8e53);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .ticket-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+        .ticket-card:hover::before { opacity: 1; }
+
+        .ticket-card.featured {
+            border-color: var(--gold);
+            background: linear-gradient(150deg, #1e1830, #120e24);
+        }
+
+        .ticket-card.featured::before {
+            opacity: 1;
+            background: linear-gradient(90deg, var(--gold), #ffaa00);
+        }
+
+        .ticket-card.featured:hover { box-shadow: 0 12px 35px -8px var(--glow-gold); }
+
+        .ticket-type {
+            font-size: 0.73rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .ticket-card.featured .ticket-type { color: var(--gold); }
+
+        .ticket-price {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.02em;
+        }
+
+        .ticket-note { font-size: 0.78rem; color: var(--muted); margin-bottom: 1.25rem; }
+
+        .ticket-perks { list-style: none; margin-bottom: 1.5rem; }
+
+        .ticket-perks li {
+            font-size: 0.85rem;
+            color: #c8c0e8;
+            padding: 0.25rem 0;
+            padding-left: 1.3rem;
+            position: relative;
+        }
+
+        .ticket-perks li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .ticket-card.featured .ticket-perks li::before { color: var(--gold); }
+
+        .btn-buy {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1.5px solid var(--accent);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255,77,109,0.08);
+            color: var(--accent);
+            letter-spacing: 0.03em;
+        }
+
+        .btn-buy:hover { background: var(--accent); color: #fff; }
+
+        .ticket-card.featured .btn-buy {
+            background: rgba(245,200,66,0.1);
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .ticket-card.featured .btn-buy:hover { background: var(--gold); color: #000; }
+
+        /* ===== PAST TICKET BLOCK ===== */
+        .ticket-ended {
+            background: var(--surface2);
+            border: 1.5px solid rgba(255,255,255,0.06);
+            border-radius: 1.25rem;
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .ticket-ended .ended-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+        .ticket-ended h3 { color: var(--muted); font-size: 1.2rem; margin-bottom: 0.5rem; font-family: var(--font-display); letter-spacing: 0.03em; }
+        .ticket-ended p { color: var(--muted); font-size: 0.88rem; }
+
+        /* ===== GALLERY STRIP ===== */
+        .gallery-section { margin-bottom: 4rem; }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            grid-template-rows: 200px 200px;
+            gap: 1rem;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s, filter 0.3s;
+            filter: saturate(0.8) brightness(0.85);
+            cursor: pointer;
+        }
+
+        .gallery-img:hover { transform: scale(1.04); filter: saturate(1) brightness(1); }
+
+        .gallery-item { overflow: hidden; position: relative; }
+        .gallery-item:first-child { grid-row: span 2; }
+
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,77,109,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .gallery-item:hover::after { opacity: 1; }
+
+        /* ===== ALL EVENTS PAGE ===== */
+        .all-events-hero {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 3rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .all-events-hero::before {
+            content: '';
+            position: absolute;
+            top: -80px; right: -80px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,77,109,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .all-events-hero h1 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            letter-spacing: 0.02em;
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .all-events-hero p { color: var(--muted); font-size: 1rem; }
+
+        /* ===== FOOTER ===== */
+        .footer-cta {
+            text-align: center;
+            margin: 4rem 0 2rem;
+        }
+
+        .site-footer {
+            margin-top: 4rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .footer-glow {
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 500px; height: 180px;
+            background: radial-gradient(ellipse, rgba(255,77,109,0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr;
+            gap: 3rem;
+            padding: 3rem 3rem 2.5rem;
+            position: relative;
+        }
+
+        .footer-brand .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo-img {
+            width: 40px; height: 40px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .footer-logo-text {
+            font-family: var(--font-display);
+            font-size: 1.9rem;
+            letter-spacing: 0.05em;
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .footer-brand p {
+            color: var(--muted);
+            font-size: 0.88rem;
+            line-height: 1.75;
+            max-width: 280px;
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .social-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--muted);
+        }
+
+        .social-btn i {
+            font-size: 1.1rem;
+        }
+
+        .social-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .footer-col h4 {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            letter-spacing: 0.06em;
+            color: #fff;
+            margin-bottom: 1.1rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .footer-col ul li a {
+            color: var(--muted);
+            font-size: 0.88rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .footer-col ul li a:hover { color: var(--accent2); }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding: 1.25rem 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .footer-bottom p {
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .footer-bottom-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255,209,102,0.08);
+            border: 1px solid rgba(255,209,102,0.2);
+            color: var(--gold);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.3rem 0.85rem;
+            border-radius: 40px;
+        }
+
+        @media (max-width: 860px) {
+            .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; padding: 2rem; }
+            .footer-brand { grid-column: span 2; }
+            .footer-bottom { padding: 1.25rem 2rem; }
+        }
+
+        @media (max-width: 580px) {
+            .footer-top { grid-template-columns: 1fr; }
+            .footer-brand { grid-column: span 1; }
+            .stats-strip { grid-template-columns: repeat(2, 1fr); }
+            .about-block { grid-template-columns: 1fr; }
+            .why-cards { grid-template-columns: 1fr 1fr; }
+            .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 180px 180px; }
+            .gallery-item:first-child { grid-row: span 1; }
+            .countdown-bar { display: none; }
+            .nav-links { display: none; }
+            .app { padding: 1.25rem 1rem; }
+            .hero-content { padding: 2rem 1.5rem; }
+            .why-cards { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .detail-header h2 { font-size: 2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-strip { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .sponsor {
+            color: var(--muted);
+            font-style: italic;
+            margin-top: 2rem;
+            font-size: 0.88rem;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid rgba(255,215,150,0.15);
+            border-radius: var(--radius);
+            padding: 2rem;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeUp 0.3s ease;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+            z-index: 10;
+        }
+
+        .modal-close:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        .modal h3 {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            letter-spacing: 0.02em;
+            margin-bottom: 0.25rem;
+            color: #ffe8c5;
+        }
+
+        .modal-subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+        .modal-ticket-summary {
+            background: var(--surface2);
+            border-radius: 1rem;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            padding: 0.7rem 1rem;
+            border-radius: 0.75rem;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .form-group select option { background: var(--surface2); }
+
+        .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1.25rem 0;
+            padding: 1rem 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .total-row .label { color: var(--muted); font-size: 0.9rem; }
+
+        .total-row .amount {
+            font-family: var(--font-display);
+            font-size: 1.7rem;
+            letter-spacing: 0.02em;
+            color: var(--gold);
+        }
+
+        .btn-confirm {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 0.75rem;
+            border: none;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(95deg, var(--accent), #ff8e53);
+            color: #fff;
+            transition: all 0.2s;
+            letter-spacing: 0.03em;
+        }
+
+        .btn-confirm:hover { transform: scale(1.01); box-shadow: 0 8px 24px var(--glow-red); }
+
+        /* ===== SUCCESS SCREEN ===== */
+        .success-screen { display: none; text-align: center; padding: 1rem 0; }
+        .success-screen.show { display: block; animation: fadeUp 0.4s ease; }
+
+        .check-wrap {
+            width: 110px; height: 110px;
+            border-radius: 50%;
+            background: transparent;
+            border: 3px solid #4ade80;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.75rem;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            box-shadow: 0 0 50px rgba(74,222,128,0.2), 0 0 100px rgba(74,222,128,0.07);
+        }
+
+        @keyframes popIn {
+            0% { transform:scale(0); opacity:0; }
+            70% { transform:scale(1.08); }
+            100% { transform:scale(1); opacity:1; }
+        }
+
+        .check-svg { width: 56px; height: 56px; }
+
+        .check-svg path {
+            stroke: #4ade80;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: drawCheck 0.5s ease 0.35s forwards;
+        }
+
+        @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+        .success-screen h3 { font-family: var(--font-display); font-size: 2rem; letter-spacing: 0.02em; margin-bottom: 0.4rem; color: #fff; }
+        .success-tagline { color: #4ade80; font-weight: 600; font-size: 0.95rem; margin-bottom: 0.6rem; }
+        .success-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.75; }
+
+        .email-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            border: 1.5px solid rgba(74,222,128,0.5);
+            color: #4ade80;
+            padding: 0.5rem 1.25rem;
+            border-radius: 30px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            margin-bottom: 1.75rem;
+        }
+
+        .receipt-wrapper { position: relative; }
+
+        .ticket-receipt {
+            background: #1c1828;
+            border-radius: 1rem;
+            overflow: hidden;
+            margin: 0.25rem 0 1.25rem;
+            text-align: left;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 1.25rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .receipt-row:last-child { border-bottom: none; }
+        .receipt-row .rl { color: var(--muted); }
+        .receipt-row .rv { font-weight: 600; color: var(--text); }
+        .receipt-row .rv.gold { color: var(--gold); }
+
+        .scroll-indicator {
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.25rem;
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: #1c1828;
+            border: 1.5px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            animation: bounceDown 1.8s ease-in-out infinite;
+            transition: background 0.2s;
+        }
+
+        .scroll-indicator:hover { background: var(--surface2); }
+
+        @keyframes bounceDown {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+
+        .qty-picker { display: flex; align-items: center; gap: 0.75rem; }
+
+        .qty-btn {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+            font-family: var(--font-body);
+        }
+
+        .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .qty-display { font-family: var(--font-display); font-size: 1.4rem; min-width: 2rem; text-align: center; }
+
+        hr { margin: 1rem 0; border: none; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+    <div class="nav-logo" onclick="showPage('home')">
+        <img src="sound-aneria.png" alt="AneriaFest Logo" class="nav-logo-img" onerror="this.style.display='none'">
+        Aneriafest
+    </div>
+    <ul class="nav-links">
+        <li><a onclick="showPage('home')">Beranda</a></li>
+        <li><a onclick="showPage('allEvents')">Event</a></li>
+        <li><a onclick="showPage('aneria')">Soundfest 2026</a></li>
+    </ul>
+    <button class="nav-ticket-btn" onclick="showPage('aneria')">🎟 Beli Tiket</button>
+</nav>
+
+<div class="app">
+
+    <!-- ===== HOME PAGE ===== -->
+    <div id="homePage" class="page active-page">
+
+        <!-- HERO -->
+        <div class="hero">
+            <div class="hero-bg" id="heroBg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-glow"></div>
+
+            <!-- Countdown -->
+            <div class="countdown-bar">
+                <div class="countdown-label">⚡ Aneria Soundfest 2026</div>
+                <div class="countdown-digits">
+                    <div class="cd-unit">
+                        <span class="cd-num" id="cdDays">--</span>
+                        <span class="cd-label">Hari</span>
+                    </div>
+                    <div class="cd-sep">:</div>
+                    <div class="cd-unit">
+                        <span class="cd-num" id="cdHours">--</span>
+                        <span class="cd-label">Jam</span>
+                    </div>
+                    <div class="cd-sep">:</div>
+                    <div class="cd-unit">
+                        <span class="cd-num" id="cdMins">--</span>
+                        <span class="cd-label">Menit</span>
+                    </div>
+                    <div class="cd-sep">:</div>
+                    <div class="cd-unit">
+                        <span class="cd-num" id="cdSecs">--</span>
+                        <span class="cd-label">Detik</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-content">
+                <div class="hero-eyebrow">Event Organizer Musik Terbaik Indonesia</div>
+                <h1>ANERIA<span>FEST</span></h1>
+                <p class="hero-sub">Menghadirkan konser musik terbesar dengan artis kelas dunia. Pengalaman tak terlupakan untuk setiap penonton.</p>
+                <div class="hero-actions">
+                    <button class="btn-primary" onclick="showPage('aneria')">🎟 Amankan Tiketmu</button>
+                    <button class="btn-outline" onclick="showPage('allEvents')">Lihat Semua Event →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-strip">
+            <div class="stat-item">
+                <div class="stat-num">3+</div>
+                <div class="stat-desc">Event Sukses</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">500K+</div>
+                <div class="stat-desc">Total Penonton</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">20+</div>
+                <div class="stat-desc">Artis Tampil</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">5★</div>
+                <div class="stat-desc">Rating Rata-rata</div>
+            </div>
+        </div>
+
+        <!-- ABOUT -->
+        <div class="section-header">
+            <div>
+                <div class="section-title">SIAPA KAMI</div>
+                <div class="section-sub">Penyelenggara event musik terpercaya sejak 2022</div>
+            </div>
+        </div>
+        <div class="about-block">
+            <div class="about-card">
+                <div class="about-card-icon">🌟</div>
+                <h3>VISI KAMI</h3>
+                <p>Menjadi penyelenggara event musik terbaik di Indonesia yang mampu menghadirkan pengalaman konser kelas dunia untuk semua kalangan.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-card-icon">🎯</div>
+                <h3>MISI KAMI</h3>
+                <ul>
+                    <li>Menyelenggarakan konser dengan produksi standar internasional</li>
+                    <li>Menghadirkan artis terbaik nasional & internasional</li>
+                    <li>Pengalaman yang aman, nyaman, dan seru untuk semua</li>
+                    <li>Terus berinovasi dalam konsep dan teknologi event musik</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- WHY US -->
+        <div class="why-section">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">KENAPA PILIH KAMI</div>
+                </div>
+            </div>
+            <div class="why-cards">
+                <div class="why-card">
+                    <div class="why-icon">✨</div>
+                    <strong>Event Berkualitas</strong>
+                    <p>Standar produksi tinggi dengan konsep modern dan teknologi terkini.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🎤</div>
+                    <strong>Artis Terbaik</strong>
+                    <p>Musisi populer pilihan dari dalam dan luar negeri.</p>
+                </div>
+                <div class="why-card">
+                    <div class="why-icon">🔥</div>
+                    <strong>Atmosfer Meriah</strong>
+                    <p>Konser interaktif dan tak terlupakan untuk setiap penonton.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- GALLERY -->
+        <div class="gallery-section">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">GALERI EVENT</div>
+                    <div class="section-sub">Momen terbaik dari event kami</div>
+                </div>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img class="gallery-img" src="konser (1).jpeg" alt="Concert" onerror="this.src='https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80'">
+                </div>
+                <div class="gallery-item">
+                    <img class="gallery-img" src="konser (2).jpeg" alt="Concert Crowd" onerror="this.src='https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&q=80'">
+                </div>
+                <div class="gallery-item">
+                    <img class="gallery-img" src="konser (3).jpeg" alt="Stage Lights" onerror="this.src='https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600&q=80'">
+                </div>
+                <div class="gallery-item">
+                    <img class="gallery-img" src="konser (4).jpeg" alt="Music Festival" onerror="this.src='https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=600&q=80'">
+                </div>
+                <div class="gallery-item">
+                    <img class="gallery-img" src="konser (5).jpeg" alt="Stage Performance" onerror="this.src='https://images.unsplash.com/photo-1506157786151-b8491531f063?w=600&q=80'">
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENTS PREVIEW -->
+        <div class="event-section">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">EVENT KAMI</div>
+                    <div class="section-sub">Jadwal konser terbaru</div>
+                </div>
+                <button class="btn-outline" onclick="showPage('allEvents')" style="font-size:0.85rem;padding:0.6rem 1.4rem;white-space:nowrap;">Semua Event →</button>
+            </div>
+            <div class="event-grid">
+                <div class="event-card">
+                    <div class="event-img-wrap">
+                        <img class="event-img" src="konser (6).jpeg" alt="Aneria Soundfest 2026" onerror="this.src='https://images.unsplash.com/photo-1540039155733-5bb30b4d3e96?w=700&q=80'">
+                    </div>
+                    <div class="event-body">
+                        <div class="badge badge-upcoming">Upcoming</div>
+                        <h3>Aneria Soundfest Concert 2026</h3>
+                        <div class="event-meta">📅 07 Juli 2026 &nbsp;·&nbsp; 📍 Jakarta Stadium</div>
+                        <div class="event-artists">
+                            <span class="artist-mini">Coldplay</span>
+                            <span class="artist-mini">Oasis</span>
+                            <span class="artist-mini">Dewa 19</span>
+                            <span class="artist-mini">SHEILA ON 7</span>
+                        </div>
+                        <button class="btn-detail" data-view="aneria">Lihat Detail →</button>
+                    </div>
+                </div>
+                <div class="event-card">
+                    <div class="event-img-wrap">
+                        <img class="event-img" src="konser (7).jpeg" alt="EchoVibe 2024" onerror="this.src='https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=700&q=80'">
+                    </div>
+                    <div class="event-body">
+                        <div class="badge badge-past">Event Selesai</div>
+                        <h3>EchoVibe Festival Concert 2024</h3>
+                        <div class="event-meta">📅 27 November 2024 &nbsp;·&nbsp; 📍 Surabaya Arena</div>
+                        <div class="event-artists">
+                            <span class="artist-mini">CERITERA</span>
+                            <span class="artist-mini">HIVI!</span>
+                            <span class="artist-mini">Kotak</span>
+                            <span class="artist-mini">d'Masiv</span>
+                        </div>
+                        <button class="btn-detail" data-view="echo">Lihat Detail →</button>
+                    </div>
+                </div>
+                <div class="event-card">
+                    <div class="event-img-wrap">
+                        <img class="event-img" src="konser (8).jpeg" alt="RhythmWave 2022" onerror="this.src='https://images.unsplash.com/photo-1564115484-a4d14f7ab176?w=700&q=80'">
+                    </div>
+                    <div class="event-body">
+                        <div class="badge badge-past">Event Selesai</div>
+                        <h3>RhythmWave Event 2022</h3>
+                        <div class="event-meta">📅 24 Maret 2022 &nbsp;·&nbsp; 📍 Bandung City Hall</div>
+                        <div class="event-artists">
+                            <span class="artist-mini">The Smiths</span>
+                            <span class="artist-mini">Nadin Amizah</span>
+                            <span class="artist-mini">Feast</span>
+                        </div>
+                        <button class="btn-detail" data-view="rhythm">Lihat Detail →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER CTA -->
+        <div class="footer-cta">
+            <button class="btn-primary" style="font-size:1.1rem;padding:1.1rem 3rem;" onclick="showPage('aneria')">
+                🎟 Beli Tiket Sekarang — Stok Terbatas!
+            </button>
+        </div>
+
+        <footer class="site-footer">
+            <div class="footer-glow"></div>
+            <div class="footer-top">
+                <!-- Brand -->
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <img src="sound-aneria.png" alt="Logo" class="footer-logo-img" onerror="this.style.display='none'">
+                        <span class="footer-logo-text">ANERIAFEST</span>
+                    </div>
+                    <p>Penyelenggara event musik terpercaya sejak 2022. Menghadirkan konser berkelas dunia untuk seluruh pecinta musik Indonesia.</p>
+                    <div class="footer-socials">
+                        <a class="social-btn" title="Instagram" href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a class="social-btn" title="TikTok" href="#" target="_blank"><i class="fab fa-tiktok"></i></a>
+                        <a class="social-btn" title="Twitter/X" href="#" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a class="social-btn" title="YouTube" href="#" target="_blank"><i class="fab fa-youtube"></i></a>
+                        <a class="social-btn" title="WhatsApp" href="#" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+
+                <!-- Nav -->
+                <div class="footer-col">
+                    <h4>NAVIGASI</h4>
+                    <ul>
+                        <li><a onclick="showPage('home')">→ Beranda</a></li>
+                        <li><a onclick="showPage('allEvents')">→ Semua Event</a></li>
+                        <li><a onclick="showPage('aneria')">→ Soundfest 2026</a></li>
+                        <li><a onclick="showPage('echo')">→ EchoVibe 2024</a></li>
+                        <li><a onclick="showPage('rhythm')">→ RhythmWave 2022</a></li>
+                    </ul>
+                </div>
+
+                <!-- Info -->
+                <div class="footer-col">
+                    <h4>INFO EVENT</h4>
+                    <ul>
+                        <li><a>📅 07 Juli 2026</a></li>
+                        <li><a>📍 Jakarta Stadium</a></li>
+                        <li><a>🕒 15.00 WIB – Selesai</a></li>
+                        <li><a onclick="showPage('aneria')">🎟 Beli Tiket</a></li>
+                        <li><a>📩 info@aneriafest.id</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 AneriaFest Organizer · Semua hak dilindungi</p>
+                <div class="footer-bottom-badge">⭐ Event Organizer Terpercaya Indonesia</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===== ALL EVENTS PAGE ===== -->
+    <div id="allEventsPage" class="page">
+        <button class="btn-back" data-back="home">← Kembali ke Beranda</button>
+        <div class="all-events-hero">
+            <h1>SEMUA EVENT</h1>
+            <p>Temukan konser musik terbaik dari AneriaFest — amankan tiketmu sebelum kehabisan!</p>
+        </div>
+
+        <div class="event-grid">
+            <div class="event-card">
+                <div class="event-img-wrap">
+                    <img class="event-img" src="konser (6).jpeg" alt="Aneria Soundfest 2026" onerror="this.src='https://images.unsplash.com/photo-1540039155733-5bb30b4d3e96?w=700&q=80'">
+                </div>
+                <div class="event-body">
+                    <div class="badge badge-upcoming">Upcoming</div>
+                    <h3>Aneria Soundfest Concert 2026</h3>
+                    <div class="event-meta">📅 07 Juli 2026 &nbsp;·&nbsp; 📍 Jakarta Stadium<br>🕒 15.00 WIB – Selesai</div>
+                    <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Konser terbesar AneriaFest dengan artis lokal & internasional. Tiket tersedia sekarang!</p>
+                    <button class="btn-detail" data-view="aneria">Lihat Detail & Beli Tiket →</button>
+                </div>
+            </div>
+            <div class="event-card">
+                <div class="event-img-wrap">
+                    <img class="event-img" src="konser (7).jpeg" alt="EchoVibe 2024" onerror="this.src='https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=700&q=80'">
+                </div>
+                <div class="event-body">
+                    <div class="badge badge-past">Event Selesai</div>
+                    <h3>EchoVibe Festival Concert 2024</h3>
+                    <div class="event-meta">📅 27 November 2024 &nbsp;·&nbsp; 📍 Surabaya Arena</div>
+                    <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Konser kedua AneriaFest yang sukses besar dengan ribuan penonton dari seluruh Jawa Timur.</p>
+                    <button class="btn-detail" data-view="echo">Lihat Detail Event →</button>
+                </div>
+            </div>
+            <div class="event-card">
+                <div class="event-img-wrap">
+                    <img class="event-img" src="konser (8).jpeg" alt="RhythmWave 2022" onerror="this.src='https://images.unsplash.com/photo-1564115484-a4d14f7ab176?w=700&q=80'">
+                </div>
+                <div class="event-body">
+                    <div class="badge badge-past">Event Selesai</div>
+                    <h3>RhythmWave Event 2022</h3>
+                    <div class="event-meta">📅 24 Maret 2022 &nbsp;·&nbsp; 📍 Bandung City Hall</div>
+                    <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1rem;">Konser perdana AneriaFest. Sukses besar dengan ribuan penonton yang hadir meramaikan.</p>
+                    <button class="btn-detail" data-view="rhythm">Lihat Detail Event →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DETAIL: ANERIA 2026 ===== -->
+    <div id="detailAneriaPage" class="page">
+        <button class="btn-back" data-back="home">← Kembali ke Beranda</button>
+        <div class="detail-container">
+            <img class="detail-hero-img" src="konser (6).jpeg" alt="Aneria Soundfest 2026" onerror="this.src='https://images.unsplash.com/photo-1540039155733-5bb30b4d3e96?w=1400&q=80'">
+            <div class="detail-body">
+                <div class="detail-header">
+                    <span class="badge badge-upcoming" style="margin-bottom:1rem;display:inline-flex;">Upcoming Event</span>
+                    <h2>ANERIA SOUNDFEST CONCERT 2026</h2>
+                    <div class="detail-meta">
+                        <span>📅 07 Juli 2026</span>
+                        <span>🕒 15.00 WIB – Selesai</span>
+                        <span>📍 Jakarta Stadium</span>
+                    </div>
+                </div>
+
+                <div class="lineup-section">
+                    <h3>🎸 LINEUP ARTIS</h3>
+                    <div class="lineup-list">
+                        <span class="artist-badge">Coldplay</span>
+                        <span class="artist-badge">Oasis</span>
+                        <span class="artist-badge">Dewa 19</span>
+                        <span class="artist-badge">SHEILA ON 7</span>
+                    </div>
+                </div>
+
+                <p style="color:var(--muted);margin-bottom:1.5rem;line-height:1.9;font-size:0.95rem;">AneriaFest adalah konser musik terbesar yang diselenggarakan oleh AneriaFest Organizer. Kami menghadirkan musisi-musisi terbaik dari dalam dan luar negeri untuk memberikan pengalaman musik yang luar biasa bagi seluruh penonton. Jangan lewatkan momen tak terlupakan ini!</p>
+
+                <div class="ticket-section">
+                    <h3>🎟 PILIH TIKET</h3>
+                    <div class="ticket-cards">
+                        <div class="ticket-card featured">
+                            <div class="ticket-type">🐣 Early Bird</div>
+                            <div class="ticket-price">Rp 200.000</div>
+                            <div class="ticket-note">Terbatas! Stok hampir habis</div>
+                            <ul class="ticket-perks">
+                                <li>Akses area festival</li>
+                                <li>Gratis lanyard eksklusif</li>
+                                <li>Harga paling hemat</li>
+                            </ul>
+                            <button class="btn-buy" onclick="openModal('Early Bird', 200000)">Beli Sekarang</button>
+                        </div>
+                        <div class="ticket-card">
+                            <div class="ticket-type">📆 Presale</div>
+                            <div class="ticket-price">Rp 300.000</div>
+                            <div class="ticket-note">Hingga 07 Juni 2026</div>
+                            <ul class="ticket-perks">
+                                <li>Akses area festival</li>
+                                <li>Merchandise bundle</li>
+                                <li>Priority queue entry</li>
+                            </ul>
+                            <button class="btn-buy" onclick="openModal('Presale', 300000)">Beli Sekarang</button>
+                        </div>
+                        <div class="ticket-card">
+                            <div class="ticket-type">🎫 Regular</div>
+                            <div class="ticket-price">Rp 400.000</div>
+                            <div class="ticket-note">Mulai 22 Juni 2026</div>
+                            <ul class="ticket-perks">
+                                <li>Akses area festival</li>
+                                <li>Regular entry lane</li>
+                                <li>Tersedia hingga hari-H</li>
+                            </ul>
+                            <button class="btn-buy" onclick="openModal('Regular', 400000)">Beli Sekarang</button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="sponsor">🏆 SPONSOR: Official Partner AneriaFest 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DETAIL: ECHOVIBE 2024 ===== -->
+    <div id="detailEchoPage" class="page">
+        <button class="btn-back" data-back="home">← Kembali ke Beranda</button>
+        <div class="detail-container">
+            <img class="detail-hero-img" src="konser (7).jpeg" alt="EchoVibe 2024" onerror="this.src='https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1400&q=80'">
+            <div class="detail-body">
+                <div class="detail-header">
+                    <span class="badge badge-past" style="margin-bottom:1rem;display:inline-flex;">Event Telah Berakhir</span>
+                    <h2>ECHOVIBE FESTIVAL CONCERT 2024</h2>
+                    <div class="detail-meta">
+                        <span>📅 27 November 2024</span>
+                        <span>🕒 15.00 WIB – Selesai</span>
+                        <span>📍 Surabaya Arena</span>
+                    </div>
+                </div>
+
+                <div class="lineup-section">
+                    <h3>🎤 LINEUP ARTIS</h3>
+                    <div class="lineup-list">
+                        <span class="artist-badge">CERITERA</span>
+                        <span class="artist-badge">HIVI!</span>
+                        <span class="artist-badge">Kotak</span>
+                        <span class="artist-badge">KerisPatih</span>
+                        <span class="artist-badge">d'Masiv</span>
+                    </div>
+                </div>
+
+                <p style="color:var(--muted);margin-bottom:1.5rem;line-height:1.9;font-size:0.95rem;">EchoVibe Festival Concert adalah konser musik kedua yang diselenggarakan oleh AneriaFest Organizer. Acara ini menghadirkan musisi-musisi terbaik dari dalam negeri untuk memberikan pengalaman musik yang luar biasa bagi para penonton. Event berlangsung meriah dengan ribuan pengunjung hadir.</p>
+
+                <div class="ticket-section">
+                    <h3>🎟 TIKET</h3>
+                    <div class="ticket-ended">
+                        <div class="ended-icon">🔒</div>
+                        <h3>PENJUALAN TIKET TELAH DITUTUP</h3>
+                        <p>Event ini telah berlangsung pada 27 November 2024.<br>Terima kasih untuk seluruh penonton yang hadir!</p>
+                        <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+                            <div style="background:var(--surface);padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.82rem;color:var(--muted);">Early Bird: <s>Rp 150.000</s></div>
+                            <div style="background:var(--surface);padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.82rem;color:var(--muted);">Presale: <s>Rp 200.000</s></div>
+                            <div style="background:var(--surface);padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.82rem;color:var(--muted);">Regular: <s>Rp 300.000</s></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="sponsor">🤝 SPONSOR: Didukung oleh brand terkemuka Indonesia</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DETAIL: RHYTHMWAVE 2022 ===== -->
+    <div id="detailRhythmPage" class="page">
+        <button class="btn-back" data-back="home">← Kembali ke Beranda</button>
+        <div class="detail-container">
+            <img class="detail-hero-img" src="konser (8).jpeg" alt="RhythmWave 2022" onerror="this.src='https://images.unsplash.com/photo-1564115484-a4d14f7ab176?w=1400&q=80'">
+            <div class="detail-body">
+                <div class="detail-header">
+                    <span class="badge badge-past" style="margin-bottom:1rem;display:inline-flex;">Event Telah Berakhir</span>
+                    <h2>RHYTHMWAVE EVENT 2022</h2>
+                    <div class="detail-meta">
+                        <span>📅 24 Maret 2022</span>
+                        <span>🕒 15.00 WIB – Selesai</span>
+                        <span>📍 Bandung City Hall</span>
+                    </div>
+                </div>
+
+                <div class="lineup-section">
+                    <h3>🎶 LINEUP ARTIS</h3>
+                    <div class="lineup-list">
+                        <span class="artist-badge">The Smiths</span>
+                        <span class="artist-badge">Nadin Amizah</span>
+                        <span class="artist-badge">Feast</span>
+                        <span class="artist-badge">Reality Club</span>
+                    </div>
+                </div>
+
+                <p style="color:var(--muted);margin-bottom:1.5rem;line-height:1.9;font-size:0.95rem;">RhythmWave Event adalah konser musik perdana yang diselenggarakan oleh AneriaFest Organizer. Menghadirkan musisi-musisi terbaik dari dalam dan luar negeri serta bintang tamu internasional untuk pengalaman musik yang meriah dan tak terlupakan di Kota Bandung.</p>
+
+                <div class="ticket-section">
+                    <h3>🎟 TIKET</h3>
+                    <div class="ticket-ended">
+                        <div class="ended-icon">🏁</div>
+                        <h3>EVENT INI TELAH SELESAI</h3>
+                        <p>RhythmWave Event berlangsung sukses pada 24 Maret 2022.<br>Terima kasih untuk seluruh penonton yang hadir! 🎵</p>
+                        <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+                            <div style="background:var(--surface);padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.82rem;color:var(--muted);">Early Bird: <s>Rp 180.000</s></div>
+                            <div style="background:var(--surface);padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.82rem;color:var(--muted);">Presale: <s>Rp 240.000</s></div>
+                            <div style="background:var(--surface);padding:0.6rem 1.2rem;border-radius:0.75rem;font-size:0.82rem;color:var(--muted);">Regular: <s>Rp 400.000</s></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="sponsor">🎵 Terima kasih untuk seluruh penonton RhythmWave 2022</p>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /app -->
+
+<!-- ===== MODAL BELI TIKET ===== -->
+<div class="modal-overlay" id="ticketModal">
+    <div class="modal" id="modalInner">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+
+        <div id="formScreen">
+            <h3>Beli Tiket</h3>
+            <p class="modal-subtitle">Aneria Soundfest Concert 2026 · Jakarta Stadium</p>
+
+            <div class="modal-ticket-summary">
+                <div>
+                    <div class="ticket-type" id="modalTicketType">Early Bird</div>
+                    <div style="font-size:0.82rem;color:var(--muted);">Per tiket</div>
+                </div>
+                <div id="modalTicketPrice" style="font-family:var(--font-display);font-size:1.6rem;color:var(--gold);font-weight:700;letter-spacing:0.02em;">Rp 200.000</div>
+            </div>
+
+            <div class="form-group">
+                <label>Jumlah Tiket</label>
+                <div class="qty-picker">
+                    <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                    <span class="qty-display" id="qtyDisplay">1</span>
+                    <button class="qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="inputNama" placeholder="Nama kamu...">
+                </div>
+                <div class="form-group">
+                    <label>No. WhatsApp</label>
+                    <input type="text" id="inputWa" placeholder="08xxxxxxxxxx">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="inputEmail" placeholder="email@kamu.com">
+            </div>
+
+            <div class="form-group">
+                <label>Metode Pembayaran</label>
+                <select id="inputPayment">
+                    <option value="">Pilih metode...</option>
+                    <option>Transfer Bank (BCA)</option>
+                    <option>Transfer Bank (Mandiri)</option>
+                    <option>GoPay</option>
+                    <option>OVO</option>
+                    <option>QRIS</option>
+                    <option>Dana</option>
+                </select>
+            </div>
+
+            <div class="total-row">
+                <span class="label">Total Pembayaran</span>
+                <span class="amount" id="totalAmount">Rp 200.000</span>
+            </div>
+
+            <button class="btn-confirm" onclick="confirmPurchase()">Konfirmasi Pembelian →</button>
+        </div>
+
+        <div class="success-screen" id="successScreen">
+            <div class="check-wrap">
+                <svg class="check-svg" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 26 L22 36 L40 16"/>
+                </svg>
+            </div>
+            <h3>Pembayaran Berhasil!</h3>
+            <p class="success-tagline">Terima kasih atas pembelian tiket kamu 🎶</p>
+            <p class="success-sub">E-ticket kamu sudah dikirim ke email yang terdaftar.<br>Tunjukkan e-ticket saat masuk ke venue.</p>
+            <div class="email-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-10 7L2 7"/>
+                </svg>
+                E-ticket dikirim ke email kamu
+            </div>
+            <div class="scroll-indicator" onclick="scrollToReceipt()" title="Lihat detail tiket">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+            </div>
+            <div class="receipt-wrapper">
+                <div class="ticket-receipt" id="ticketReceipt"></div>
+            </div>
+            <button class="btn-confirm" onclick="closeModal()" style="margin-top:0.5rem;background:linear-gradient(95deg,#4ade80,#22c55e);color:#000;">
+                Selesai ✓
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== PAGE NAVIGATION =====
+    const pageMap = {
+        home: 'homePage',
+        allEvents: 'allEventsPage',
+        aneria: 'detailAneriaPage',
+        echo: 'detailEchoPage',
+        rhythm: 'detailRhythmPage'
+    };
+
+    function showPage(key) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        const target = document.getElementById(pageMap[key]);
+        if (target) {
+            target.classList.add('active-page');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        const detailBtn = e.target.closest('.btn-detail[data-view]');
+        if (detailBtn) { showPage(detailBtn.getAttribute('data-view')); return; }
+        const backBtn = e.target.closest('.btn-back[data-back]');
+        if (backBtn) { showPage(backBtn.getAttribute('data-back')); return; }
+    });
+
+    // ===== COUNTDOWN =====
+    function updateCountdown() {
+        const target = new Date('2026-07-07T15:00:00+07:00');
+        const now = new Date();
+        const diff = target - now;
+
+        if (diff <= 0) {
+            document.getElementById('cdDays').textContent = '00';
+            document.getElementById('cdHours').textContent = '00';
+            document.getElementById('cdMins').textContent = '00';
+            document.getElementById('cdSecs').textContent = '00';
+            return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+        document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ===== PARALLAX HERO =====
+    window.addEventListener('scroll', function() {
+        const heroBg = document.getElementById('heroBg');
+        if (heroBg) {
+            heroBg.style.transform = `translateY(${window.scrollY * 0.3}px)`;
+        }
+    });
+
+    // ===== TICKET MODAL =====
+    let currentPrice = 0, currentType = '', qty = 1;
+
+    function openModal(type, price) {
+        currentPrice = price;
+        currentType = type;
+        qty = 1;
+        document.getElementById('modalTicketType').textContent = type;
+        document.getElementById('modalTicketPrice').textContent = 'Rp ' + price.toLocaleString('id-ID');
+        document.getElementById('qtyDisplay').textContent = qty;
+        updateTotal();
+        document.getElementById('formScreen').style.display = 'block';
+        document.getElementById('successScreen').classList.remove('show');
+        document.getElementById('inputNama').value = '';
+        document.getElementById('inputWa').value = '';
+        document.getElementById('inputEmail').value = '';
+        document.getElementById('inputPayment').value = '';
+        document.getElementById('ticketModal').classList.add('open');
+        document.getElementById('modalInner').scrollTop = 0;
+    }
+
+    function closeModal() {
+        document.getElementById('ticketModal').classList.remove('open');
+    }
+
+    function changeQty(delta) {
+        qty = Math.max(1, Math.min(10, qty + delta));
+        document.getElementById('qtyDisplay').textContent = qty;
+        updateTotal();
+    }
+
+    function updateTotal() {
+        document.getElementById('totalAmount').textContent = 'Rp ' + (currentPrice * qty).toLocaleString('id-ID');
+    }
+
+    function scrollToReceipt() {
+        const modal = document.getElementById('modalInner');
+        const receipt = document.getElementById('ticketReceipt');
+        if (receipt) modal.scrollTo({ top: receipt.offsetTop, behavior: 'smooth' });
+    }
+
+    function confirmPurchase() {
+        const nama = document.getElementById('inputNama').value.trim();
+        const wa = document.getElementById('inputWa').value.trim();
+        const email = document.getElementById('inputEmail').value.trim();
+        const payment = document.getElementById('inputPayment').value;
+
+        if (!nama || !wa || !email || !payment) {
+            alert('Mohon lengkapi semua data sebelum konfirmasi.');
+            return;
+        }
+
+        const total = currentPrice * qty;
+        const orderId = 'ANF-' + Date.now().toString(36).toUpperCase();
+        document.getElementById('ticketReceipt').innerHTML = `
+            <div class="receipt-row"><span class="rl">Order ID</span><span class="rv">${orderId}</span></div>
+            <div class="receipt-row"><span class="rl">Nama</span><span class="rv">${nama}</span></div>
+            <div class="receipt-row"><span class="rl">Jenis Tiket</span><span class="rv">${currentType}</span></div>
+            <div class="receipt-row"><span class="rl">Jumlah</span><span class="rv">${qty} tiket</span></div>
+            <div class="receipt-row"><span class="rl">Total</span><span class="rv gold">Rp ${total.toLocaleString('id-ID')}</span></div>
+            <div class="receipt-row"><span class="rl">Pembayaran</span><span class="rv">${payment}</span></div>
+            <div class="receipt-row"><span class="rl">Email</span><span class="rv">${email}</span></div>
+        `;
+        document.getElementById('formScreen').style.display = 'none';
+        document.getElementById('successScreen').classList.add('show');
+        document.getElementById('modalInner').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('ticketModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+</body>
+</html>
